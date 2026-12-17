@@ -1468,6 +1468,22 @@
       </div>
     </section>
 
+    <!-- Booking.com Channel Availability -->
+    <section class="section-block">
+      <div class="container">
+        <div class="section-header">
+          <div>
+            <span class="eyebrow">External Channel</span>
+            <h2 class="serif-display" style="font-size: 1.9rem; margin-top: 4px;">
+              Booking.com Availability
+            </h2>
+          </div>
+          <span class="pill-muted" id="bookingChannelStatus">Channel Ready</span>
+        </div>
+        <div id="bookingChannelPanel"></div>
+      </div>
+    </section>
+
     <!-- Room Storefront Purchases Tracking Section -->
     <section class="section-block">
       <div class="container">
@@ -1975,7 +1991,8 @@
             cart: {}, // { productId: qty }
             orders,
             selectedCategory: 'All',
-            searchQuery: ''
+            searchQuery: '',
+            deliveryTargetMinutes: 5
           },
           hotel: {
             roomTypes,
@@ -1985,7 +2002,14 @@
             weekStart: thisMonday,
             calendarTypeFilter: 'All',
             purchasesView: 'itemized', // 'itemized' | 'summary'
-            purchasesSearch: ''
+            purchasesSearch: '',
+            paymentGateway: 'Demo gateway',
+            channel: {
+              name: 'Booking.com',
+              mode: 'Demo sync',
+              propertyId: '',
+              lastSynced: null
+            }
           }
         };
       }
@@ -2003,6 +2027,9 @@
           if (!raw) return createSeedState();
           const parsed = JSON.parse(raw);
           if (!parsed.store || !parsed.hotel || !parsed.hotel.roomTypes) return createSeedState();
+          parsed.store.deliveryTargetMinutes = parsed.store.deliveryTargetMinutes || 5;
+          parsed.hotel.paymentGateway = parsed.hotel.paymentGateway || 'Demo gateway';
+          parsed.hotel.channel = parsed.hotel.channel || { name: 'Booking.com', mode: 'Demo sync', propertyId: '', lastSynced: null };
           return parsed;
         } catch (err) {
           return createSeedState();
@@ -2462,7 +2489,9 @@
                 <td><span class="pill-navy">Room ${o.roomNumber}</span> <span style="font-size: 0.78rem; color: var(--ink-muted);">${o.roomType}</span></td>
                 <td>${itemsStr}</td>
                 <td><span class="pill-lime">${formatINR(o.total)}</span></td>
-                <td style="font-size: 0.78rem; color: var(--ink-muted);">${o.timestamp}</td>
+                <td style="font-size: 0.78rem; color: var(--ink-muted);">
+                  <strong style="color: var(--periwinkle);">${o.deliveryStatus || 'Delivered in 5 min'}</strong><br />${o.timestamp}
+                </td>
               </tr>
             `;
           })
@@ -2536,6 +2565,10 @@
               <p style="font-size: 0.85rem;">
                 Charged to <strong>Room ${lastReceipt.roomNumber} (${lastReceipt.roomType})</strong> for <strong>${lastReceipt.customerName}</strong>. Stock deducted atomically.
               </p>
+              <div class="summary-box" style="margin-top: 8px; border-left: 5px solid var(--accent-lime);">
+                <span class="pill-lime">Instant Delivery · 5 Minutes</span>
+                <div style="font-size: 0.82rem; margin-top: 7px;"><strong>${lastReceipt.deliveryStatus}</strong> · Estimated arrival in ${lastReceipt.deliveryMinutes} minutes</div>
+              </div>
               <div style="border-top: var(--hairline-soft); padding-top: 10px; margin-top: 6px;">
                 ${lastReceipt.items
                   .map((i) => `<div class="summary-line"><span>${i.name} × ${i.qty}</span><span>${formatINR(i.price * i.qty)}</span></div>`)
@@ -2621,8 +2654,8 @@
 
           <div class="summary-box">
             <div class="summary-line">
-              <span>In-Room Delivery</span>
-              <span class="eyebrow" style="color: var(--periwinkle);">Complimentary</span>
+              <span>Instant In-Room Delivery</span>
+              <span class="pill-lime">Within 5 minutes</span>
             </div>
             <div class="summary-line total">
               <span>Room Folio Charge</span>
@@ -2685,7 +2718,11 @@
           customerName: activeBk.guestName,
           items: orderItems,
           total,
-          timestamp: new Date().toLocaleString('en-IN')
+          timestamp: new Date().toLocaleString('en-IN'),
+          deliveryStatus: 'Out for delivery',
+          deliveryMinutes: state.store.deliveryTargetMinutes,
+          deliveryEta: Date.now() + state.store.deliveryTargetMinutes * 60 * 1000,
+          paymentMethod: 'Room Folio'
         };
 
         state.store.orders.unshift(newOrder);
@@ -2705,6 +2742,66 @@
         return state.hotel.bookings.find(
           (b) => b.roomId === roomId && dateStr >= b.checkIn && dateStr < b.checkOut
         );
+      }
+
+      function renderBookingChannel() {
+        const panel = document.getElementById('bookingChannelPanel');
+        const status = document.getElementById('bookingChannelStatus');
+        if (!panel || !status) return;
+
+        const channel = state.hotel.channel;
+        const nextDates = Array.from({ length: 7 }, (_, i) => addDays(state.hotel.weekStart, i));
+        const availability = nextDates.map((date) => {
+          const available = state.hotel.rooms.filter((room) => !findBookingForRoomOnDate(room.id, date)).length;
+          return { date, available };
+        });
+        const totalAvailable = availability.reduce((sum, day) => sum + day.available, 0);
+        status.textContent = channel.mode === 'Live sync' ? 'Live Sync Ready' : 'Demo Channel Ready';
+
+        panel.innerHTML = `
+          <div class="mgmt-grid-3">
+            <div class="summary-box">
+              <span class="eyebrow" style="color: var(--ink-muted);">Property Channel</span>
+              <div class="serif-display" style="font-size: 1.25rem; margin-top: 5px;">${channel.name}</div>
+              <div style="font-size: 0.78rem; margin-top: 6px;">${channel.mode}</div>
+              <button type="button" class="btn-outline" style="width: 100%; margin-top: 10px;" id="openBookingComBtn">Open Booking.com Extranet</button>
+            </div>
+            <div class="summary-box">
+              <span class="eyebrow" style="color: var(--ink-muted);">Next 7 Nights</span>
+              <div class="serif-display" style="font-size: 2rem; margin-top: 5px;">${totalAvailable}</div>
+              <div style="font-size: 0.78rem;">available room-nights</div>
+              <button type="button" class="btn-primary" style="width: 100%; margin-top: 10px;" id="exportBookingAvailabilityBtn">Export Availability</button>
+            </div>
+            <div class="summary-box">
+              <span class="eyebrow" style="color: var(--ink-muted);">Channel Booking</span>
+              <div style="font-size: 0.78rem; margin-top: 7px;">Create a booking that is tagged to Booking.com and deducts room availability.</div>
+              <button type="button" class="btn-lime" style="width: 100%; margin-top: 10px;" id="createBookingComBookingBtn">+ Booking.com Booking</button>
+            </div>
+          </div>
+          <div class="data-table-wrap" style="margin-top: 12px;">
+            <table class="data-table"><thead><tr><th>Date</th><th>Available Rooms</th><th>Channel Status</th></tr></thead>
+              <tbody>${availability.map((day) => `<tr><td>${formatShortDate(day.date)}</td><td>${day.available}</td><td>${day.available > 0 ? '<span class="pill-lime">Bookable</span>' : '<span class="pill-pink">Sold out</span>'}</td></tr>`).join('')}</tbody>
+            </table>
+          </div>
+        `;
+
+        document.getElementById('openBookingComBtn').addEventListener('click', () => {
+          window.open('https://admin.booking.com/hotel/hoteladmin_extranet_ng/manage/home.html', '_blank', 'noopener,noreferrer');
+        });
+        document.getElementById('exportBookingAvailabilityBtn').addEventListener('click', () => {
+          const payload = JSON.stringify({ property: 'Pervenche Hotel', channel: 'Booking.com', currency: 'INR', availability }, null, 2);
+          const blob = new Blob([payload], { type: 'application/json' });
+          const url = URL.createObjectURL(blob);
+          const link = document.createElement('a');
+          link.href = url;
+          link.download = 'pervenche-booking-com-availability.json';
+          link.click();
+          URL.revokeObjectURL(url);
+          channel.lastSynced = new Date().toISOString();
+          saveState();
+          showToast('Booking.com availability export downloaded.');
+        });
+        document.getElementById('createBookingComBookingBtn').addEventListener('click', () => openNewBookingModal(null, null, 'Booking.com'));
       }
 
       function hasBookingConflict(roomId, checkIn, checkOut, ignoreBookingId = null) {
@@ -2882,10 +2979,13 @@
           <tbody>${tbodyRows}</tbody>
         `;
 
-        // 5. Room Storefront Purchases Ledger
+        // 5. Booking.com Channel Availability
+        renderBookingChannel();
+
+        // 6. Room Storefront Purchases Ledger
         renderHotelPurchasesLedger();
 
-        // 6. Room Types & Rooms Directory
+        // 7. Room Types & Rooms Directory
         renderRoomTypesDirectory();
 
         // 7. Populate Management Selects
@@ -3134,7 +3234,7 @@
         showPriceForm();
       }
 
-      function openNewBookingModal(preRoomId = null, preCheckIn = null) {
+      function openNewBookingModal(preRoomId = null, preCheckIn = null, preSource = 'Direct') {
         if (state.hotel.rooms.length === 0) {
           showToast('Add a room first.');
           return;
@@ -3181,6 +3281,35 @@
                 </select>
               </div>
             </div>
+            <div class="form-row-2">
+              <div>
+                <label class="label-upper" for="nbSource">Booking Source</label>
+                <select id="nbSource" class="select-field">
+                  <option value="Direct" ${preSource === 'Direct' ? 'selected' : ''}>Direct</option>
+                  <option value="Booking.com" ${preSource === 'Booking.com' ? 'selected' : ''}>Booking.com</option>
+                  <option value="Walk-in" ${preSource === 'Walk-in' ? 'selected' : ''}>Walk-in</option>
+                  <option value="Corporate" ${preSource === 'Corporate' ? 'selected' : ''}>Corporate</option>
+                </select>
+              </div>
+              <div>
+                <label class="label-upper" for="nbPaymentMethod">Payment Gateway</label>
+                <select id="nbPaymentMethod" class="select-field">
+                  <option value="Demo gateway">Secure Demo Gateway</option>
+                  <option value="Razorpay">Razorpay</option>
+                  <option value="UPI">UPI</option>
+                  <option value="Card">Card</option>
+                  <option value="Pay at Hotel">Pay at Hotel</option>
+                </select>
+              </div>
+            </div>
+            <div>
+              <label class="label-upper" for="nbPaymentStatus">Payment Status</label>
+              <select id="nbPaymentStatus" class="select-field">
+                <option value="Paid">Paid</option>
+                <option value="Pending">Pending</option>
+                <option value="Refunded">Refunded</option>
+              </select>
+            </div>
             <div id="nbPreview" class="summary-box"></div>
             <div id="nbError" class="inline-error" style="display: none;"></div>
             <button type="submit" class="btn-primary" style="width: 100%;">Confirm Booking</button>
@@ -3218,6 +3347,9 @@
           const checkOut = document.getElementById('nbOut').value;
           const guestName = document.getElementById('nbGuest').value.trim();
           const status = document.getElementById('nbStatus').value;
+          const source = document.getElementById('nbSource').value;
+          const paymentMethod = document.getElementById('nbPaymentMethod').value;
+          const paymentStatus = document.getElementById('nbPaymentStatus').value;
 
           if (checkOut <= checkIn) {
             errEl.textContent = 'Check-out date must be after check-in date.';
@@ -3239,7 +3371,11 @@
             phone: '9800000000',
             checkIn,
             checkOut,
-            status
+            status,
+            source,
+            paymentMethod,
+            paymentStatus,
+            paymentRef: paymentStatus === 'Paid' ? 'PAY-' + Math.floor(100000 + Math.random() * 899999) : ''
           };
 
           state.hotel.bookings.push(newBk);
@@ -3282,6 +3418,9 @@
             <div class="summary-line"><span>Room &amp; Type</span><strong>Room ${room ? room.number : ''} · ${rType.name}</strong></div>
             <div class="summary-line"><span>Stay Dates</span><span>${formatShortDate(bk.checkIn)} → ${formatShortDate(bk.checkOut)} (${stay.nightsCount} nights)</span></div>
             <div class="summary-line"><span>Current Status</span><span class="pill-pink">${bk.status}</span></div>
+            <div class="summary-line"><span>Booking Source</span><strong>${bk.source || 'Direct'}</strong></div>
+            <div class="summary-line"><span>Payment</span><strong>${bk.paymentMethod || 'Room Folio'} · ${bk.paymentStatus || 'Pending'}</strong></div>
+            ${bk.paymentRef ? `<div class="summary-line"><span>Payment Reference</span><strong>${bk.paymentRef}</strong></div>` : ''}
           </div>
 
           <div class="summary-box">
