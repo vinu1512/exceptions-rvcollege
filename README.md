@@ -26,6 +26,8 @@ Then visit `http://localhost:8000/index.html`.
 ## Included capabilities
 
 - Instant in-room storefront delivery with a 5-minute target ETA.
+- Product cards show veg, non-veg, or non-food labels and expiry dates.
+- Every hotel booking has a GST invoice with taxable value, CGST, SGST, print, and download actions.
 - Atomic live-stock checkout charged to the verified guest's room folio.
 - Hotel booking management with room availability conflict prevention.
 - Demo payment gateway selection for hotel bookings, with paid, pending, and refunded states.

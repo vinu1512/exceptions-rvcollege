@@ -66,7 +66,30 @@
       }
 
       function formatINR(amount) {
-        return '₹' + Number(amount).toLocaleString('en-IN');
+        return '₹' + Number(amount).toLocaleString('en-IN', { maximumFractionDigits: 2 });
+      }
+
+      function roundMoney(amount) {
+        return Math.round((Number(amount) + Number.EPSILON) * 100) / 100;
+      }
+
+      function splitInclusiveGST(amount, gstRate) {
+        const gross = roundMoney(amount);
+        const taxable = roundMoney((gross * 100) / (100 + Number(gstRate || 0)));
+        const tax = roundMoney(gross - taxable);
+        return { gross, taxable, tax, cgst: roundMoney(tax / 2), sgst: roundMoney(tax / 2), gstRate: Number(gstRate || 0) };
+      }
+
+      function ensureGSTInvoice(booking) {
+        if (!booking.gstInvoice) {
+          booking.gstInvoice = {
+            number: `GST-${booking.id.replace(/[^0-9]/g, '') || 'INV'}`,
+            placeOfSupply: 'Karnataka (29)',
+            gstin: '29PERVENCH0001Z5',
+            date: toISODate(new Date())
+          };
+        }
+        return booking.gstInvoice;
       }
 
       /* ----------------------------------------------------------------------
@@ -231,21 +254,23 @@
           }
         ];
 
+        const today = toISODate(new Date());
         const products = [
-          { id: 'p01', name: 'Artisan Butter Croissant', category: 'Fresh & Bakery', unit: 'Box of 2', price: 240, stock: 7, shape: 'arch' },
-          { id: 'p02', name: 'Sourdough Country Loaf', category: 'Fresh & Bakery', unit: '400 g', price: 210, stock: 2, shape: 'bars' },
-          { id: 'p03', name: 'Coorg Cold Brew Bottle', category: 'Dairy & Cold Brew', unit: '250 ml', price: 195, stock: 9, shape: 'bottle' },
-          { id: 'p04', name: 'Greek Honey Yogurt Cup', category: 'Dairy & Cold Brew', unit: '150 g', price: 145, stock: 1, shape: 'cup' },
-          { id: 'p05', name: 'Truffle Sea Salt Makhana', category: 'Snacks & Treats', unit: '90 g tin', price: 220, stock: 6, shape: 'dots' },
-          { id: 'p06', name: '70% Single-Origin Dark Chocolate', category: 'Snacks & Treats', unit: '85 g bar', price: 310, stock: 2, shape: 'grid' },
-          { id: 'p07', name: 'Pistachio Baklava Bites', category: 'Snacks & Treats', unit: '6 pieces', price: 380, stock: 0, shape: 'diamond' },
-          { id: 'p08', name: 'Himalayan Sparkling Water', category: 'Beverages', unit: '750 ml glass', price: 160, stock: 14, shape: 'drop' },
-          { id: 'p09', name: 'Darjeeling First Flush Iced Tea', category: 'Beverages', unit: '330 ml', price: 180, stock: 2, shape: 'leaf' },
-          { id: 'p10', name: 'Fresh Valencia Orange Juice', category: 'Beverages', unit: '300 ml', price: 210, stock: 0, shape: 'circle' },
-          { id: 'p11', name: 'Vetiver & Cedarwood Hand Balm', category: 'Personal Care', unit: '75 ml tube', price: 450, stock: 5, shape: 'wave' },
-          { id: 'p12', name: 'Silk Sleep Mask — Periwinkle', category: 'Personal Care', unit: '1 unit', price: 690, stock: 1, shape: 'ring' },
-          { id: 'p13', name: '65W GaN Universal Travel Adapter', category: 'Travel & Tech', unit: 'USB-C + PD', price: 1450, stock: 4, shape: 'stack' },
-          { id: 'p14', name: 'Braided USB-C Fast Cable', category: 'Travel & Tech', unit: '1.5 m', price: 490, stock: 8, shape: 'triangle' }
+          { id: 'p01', name: 'Artisan Butter Croissant', category: 'Fresh & Bakery', unit: 'Box of 2', price: 240, stock: 7, shape: 'arch', dietary: 'Veg', expiry: addDays(today, 3), gstRate: 5 },
+          { id: 'p02', name: 'Sourdough Country Loaf', category: 'Fresh & Bakery', unit: '400 g', price: 210, stock: 2, shape: 'bars', dietary: 'Veg', expiry: addDays(today, 4), gstRate: 5 },
+          { id: 'p03', name: 'Coorg Cold Brew Bottle', category: 'Dairy & Cold Brew', unit: '250 ml', price: 195, stock: 9, shape: 'bottle', dietary: 'Veg', expiry: addDays(today, 18), gstRate: 5 },
+          { id: 'p04', name: 'Greek Honey Yogurt Cup', category: 'Dairy & Cold Brew', unit: '150 g', price: 145, stock: 1, shape: 'cup', dietary: 'Veg', expiry: addDays(today, 7), gstRate: 5 },
+          { id: 'p05', name: 'Truffle Sea Salt Makhana', category: 'Snacks & Treats', unit: '90 g tin', price: 220, stock: 6, shape: 'dots', dietary: 'Veg', expiry: addDays(today, 120), gstRate: 5 },
+          { id: 'p06', name: '70% Single-Origin Dark Chocolate', category: 'Snacks & Treats', unit: '85 g bar', price: 310, stock: 2, shape: 'grid', dietary: 'Veg', expiry: addDays(today, 180), gstRate: 5 },
+          { id: 'p07', name: 'Pistachio Baklava Bites', category: 'Snacks & Treats', unit: '6 pieces', price: 380, stock: 0, shape: 'diamond', dietary: 'Veg', expiry: addDays(today, 14), gstRate: 5 },
+          { id: 'p08', name: 'Himalayan Sparkling Water', category: 'Beverages', unit: '750 ml glass', price: 160, stock: 14, shape: 'drop', dietary: 'Veg', expiry: addDays(today, 365), gstRate: 5 },
+          { id: 'p09', name: 'Darjeeling First Flush Iced Tea', category: 'Beverages', unit: '330 ml', price: 180, stock: 2, shape: 'leaf', dietary: 'Veg', expiry: addDays(today, 90), gstRate: 5 },
+          { id: 'p10', name: 'Fresh Valencia Orange Juice', category: 'Beverages', unit: '300 ml', price: 210, stock: 0, shape: 'circle', dietary: 'Veg', expiry: addDays(today, 2), gstRate: 5 },
+          { id: 'p11', name: 'Vetiver & Cedarwood Hand Balm', category: 'Personal Care', unit: '75 ml tube', price: 450, stock: 5, shape: 'wave', dietary: 'Veg', expiry: addDays(today, 540), gstRate: 18 },
+          { id: 'p12', name: 'Silk Sleep Mask — Periwinkle', category: 'Personal Care', unit: '1 unit', price: 690, stock: 1, shape: 'ring', dietary: 'Non-Food', expiry: 'N/A', gstRate: 18 },
+          { id: 'p13', name: '65W GaN Universal Travel Adapter', category: 'Travel & Tech', unit: 'USB-C + PD', price: 1450, stock: 4, shape: 'stack', dietary: 'Non-Food', expiry: 'N/A', gstRate: 18 },
+          { id: 'p14', name: 'Braided USB-C Fast Cable', category: 'Travel & Tech', unit: '1.5 m', price: 490, stock: 8, shape: 'triangle', dietary: 'Non-Food', expiry: 'N/A', gstRate: 18 },
+          { id: 'p15', name: 'Smoked Chicken Caesar Roll', category: 'Snacks & Treats', unit: '1 large roll', price: 340, stock: 5, shape: 'bars', dietary: 'Non-Veg', expiry: addDays(today, 1), gstRate: 5 }
         ];
 
         const orders = [
@@ -338,8 +363,25 @@
           const parsed = JSON.parse(raw);
           if (!parsed.store || !parsed.hotel || !parsed.hotel.roomTypes) return createSeedState();
           parsed.store.deliveryTargetMinutes = parsed.store.deliveryTargetMinutes || 5;
+          const seededProducts = createSeedState().store.products;
+          seededProducts.forEach((seededProduct) => {
+            if (!parsed.store.products.some((product) => product.id === seededProduct.id)) {
+              parsed.store.products.push(seededProduct);
+            }
+          });
+          parsed.store.products = parsed.store.products.map((product) => {
+            if (product.dietary && product.expiry) return product;
+            const foodCategory = ['Fresh & Bakery', 'Dairy & Cold Brew', 'Snacks & Treats', 'Beverages'].includes(product.category);
+            return {
+              ...product,
+              dietary: foodCategory ? 'Veg' : 'Non-Food',
+              expiry: foodCategory ? addDays(toISODate(new Date()), 30) : 'N/A',
+              gstRate: foodCategory ? 5 : 18
+            };
+          });
           parsed.hotel.paymentGateway = parsed.hotel.paymentGateway || 'Demo gateway';
           parsed.hotel.channel = parsed.hotel.channel || { name: 'Booking.com', mode: 'Demo sync', propertyId: '', lastSynced: null };
+          parsed.hotel.bookings.forEach((booking) => ensureGSTInvoice(booking));
           return parsed;
         } catch (err) {
           return createSeedState();
@@ -765,6 +807,10 @@
                   </div>
                   <h3 class="serif-display product-title">${p.name}</h3>
                   <div class="product-unit">${p.unit}</div>
+                  <div style="display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px;">
+                    <span class="pill-${p.dietary === 'Veg' ? 'lime' : 'muted'}" style="font-size: 0.68rem;">${p.dietary === 'Veg' ? '● Veg' : p.dietary === 'Non-Food' ? 'Non-Food' : '● Non-Veg'}</span>
+                    ${p.expiry && p.expiry !== 'N/A' ? `<span class="pill-muted" style="font-size: 0.68rem;">Expiry ${formatShortDate(p.expiry)}</span>` : ''}
+                  </div>
                 </div>
                 <div>
                   ${atMax ? `<div class="stock-cap-note" style="margin-bottom: 8px;">Max available stock reached</div>` : ''}
@@ -1013,7 +1059,7 @@
           const prod = state.store.products.find((p) => p.id === pid);
           prod.stock -= qty;
           total += prod.price * qty;
-          orderItems.push({ productId: prod.id, name: prod.name, qty, price: prod.price });
+          orderItems.push({ productId: prod.id, name: prod.name, qty, price: prod.price, dietary: prod.dietary, expiry: prod.expiry, gstRate: prod.gstRate });
         }
 
         const room = getRoomById(activeBk.roomId);
@@ -1685,14 +1731,82 @@
             source,
             paymentMethod,
             paymentStatus,
-            paymentRef: paymentStatus === 'Paid' ? 'PAY-' + Math.floor(100000 + Math.random() * 899999) : ''
+              paymentRef: paymentStatus === 'Paid' ? 'PAY-' + Math.floor(100000 + Math.random() * 899999) : ''
           };
+          ensureGSTInvoice(newBk);
 
           state.hotel.bookings.push(newBk);
           saveState();
           closeHotelModal();
           renderHotelDashboard();
           showToast(`Booking ${newBk.id} created for ${guestName} (${status}).`);
+        });
+      }
+
+      function openGSTInvoiceModal(bookingId) {
+        const bk = state.hotel.bookings.find((b) => b.id === bookingId);
+        if (!bk) return;
+        const invoice = ensureGSTInvoice(bk);
+        const room = getRoomById(bk.roomId);
+        const rType = room ? getRoomTypeById(room.typeId) : { name: 'Room' };
+        const stay = room ? calculateStayCost(room, bk.checkIn, bk.checkOut) : { nightsCount: 0, total: 0, breakdown: [] };
+        const roomGST = splitInclusiveGST(stay.total, 18);
+        const orders = getOrdersForBooking(bk.id);
+
+        const invoiceItems = [{ description: `Accommodation - ${rType.name} (${stay.nightsCount} night${stay.nightsCount === 1 ? '' : 's'})`, quantity: stay.nightsCount, gross: stay.total, gstRate: 18 }];
+        let storeGross = 0;
+        let storeTaxable = 0;
+        let storeTax = 0;
+        orders.forEach((order) => {
+          order.items.forEach((item) => {
+            const gross = item.price * item.qty;
+            const rate = item.gstRate || 5;
+            const split = splitInclusiveGST(gross, rate);
+            storeGross += gross;
+            storeTaxable += split.taxable;
+            storeTax += split.tax;
+            invoiceItems.push({ description: item.name, quantity: item.qty, gross, gstRate: rate });
+          });
+        });
+
+        const grandTotal = roundMoney(stay.total + storeGross);
+        const taxableTotal = roundMoney(roomGST.taxable + storeTaxable);
+        const taxTotal = roundMoney(roomGST.tax + storeTax);
+
+        const invoiceHTML = `
+          <div id="gstInvoicePrint" style="background: white; color: #242b68; padding: 18px; border: 1px solid #242b68;">
+            <div style="display: flex; justify-content: space-between; gap: 16px; flex-wrap: wrap;">
+              <div><div class="serif-display" style="font-size: 1.7rem;">PERVENCHE HOTEL</div><div style="font-size: 0.78rem;">Karnataka, India · GSTIN ${invoice.gstin}</div></div>
+              <div style="text-align: right;"><strong>Tax Invoice</strong><br /><span style="font-size: 0.78rem;">Invoice: ${invoice.number}<br />Date: ${formatShortDate(invoice.date)}<br />Place of Supply: ${invoice.placeOfSupply}</span></div>
+            </div>
+            <hr style="margin: 14px 0; border: 0; border-top: 1px solid #242b68;" />
+            <div style="font-size: 0.82rem;"><strong>Guest:</strong> ${bk.guestName}<br /><strong>Room:</strong> ${room ? room.number : ''} · ${rType.name}<br /><strong>Stay:</strong> ${formatShortDate(bk.checkIn)} to ${formatShortDate(bk.checkOut)}</div>
+            <table style="width: 100%; border-collapse: collapse; margin-top: 14px; font-size: 0.78rem;"><thead><tr><th style="text-align:left; border-bottom:1px solid #242b68; padding:6px 4px;">Description</th><th style="border-bottom:1px solid #242b68; padding:6px 4px;">Qty</th><th style="text-align:right; border-bottom:1px solid #242b68; padding:6px 4px;">Gross</th><th style="text-align:right; border-bottom:1px solid #242b68; padding:6px 4px;">GST</th></tr></thead>
+              <tbody>${invoiceItems.map((item) => `<tr><td style="padding:7px 4px; border-bottom:1px solid #ddd;">${item.description}</td><td style="text-align:center; border-bottom:1px solid #ddd;">${item.quantity}</td><td style="text-align:right; border-bottom:1px solid #ddd;">${formatINR(item.gross)}</td><td style="text-align:right; border-bottom:1px solid #ddd;">${item.gstRate}%</td></tr>`).join('')}</tbody>
+            </table>
+            <div style="margin-left:auto; max-width:330px; margin-top:12px; font-size:0.82rem;"><div class="summary-line"><span>Taxable Value</span><strong>${formatINR(taxableTotal)}</strong></div><div class="summary-line"><span>CGST</span><span>${formatINR(roundMoney(roomGST.cgst + storeTax / 2))}</span></div><div class="summary-line"><span>SGST</span><span>${formatINR(roundMoney(roomGST.sgst + storeTax / 2))}</span></div><div class="summary-line total"><span>Grand Total</span><strong>${formatINR(grandTotal)}</strong></div></div>
+            <div style="font-size:0.68rem; margin-top:16px; color:#5a6085;">Demo invoice: GST rates and GSTIN are illustrative and must be confirmed by a tax professional before commercial use.</div>
+          </div>
+          <div style="display:flex; gap:8px; margin-top:12px;"><button type="button" class="btn-primary" id="downloadGSTInvoiceBtn" style="flex:1;">Download Invoice</button><button type="button" class="btn-lime" id="printGSTInvoiceBtn" style="flex:1;">Print Invoice</button></div>
+        `;
+
+        openHotelModal(`GST Invoice ${invoice.number}`, invoiceHTML);
+        document.getElementById('downloadGSTInvoiceBtn').addEventListener('click', () => {
+          const blob = new Blob([`<!doctype html><html><head><title>${invoice.number}</title></head><body>${document.getElementById('gstInvoicePrint').outerHTML}</body></html>`], { type: 'text/html' });
+          const url = URL.createObjectURL(blob);
+          const link = document.createElement('a');
+          link.href = url;
+          link.download = `${invoice.number}.html`;
+          link.click();
+          URL.revokeObjectURL(url);
+        });
+        document.getElementById('printGSTInvoiceBtn').addEventListener('click', () => {
+          const printWindow = window.open('', '_blank');
+          if (!printWindow) return;
+          printWindow.document.write(`<!doctype html><html><head><title>${invoice.number}</title></head><body>${document.getElementById('gstInvoicePrint').outerHTML}</body></html>`);
+          printWindow.document.close();
+          printWindow.focus();
+          printWindow.print();
         });
       }
 
@@ -1750,12 +1864,15 @@
           </div>
 
           <div style="display: flex; flex-wrap: wrap; gap: 8px;">
+            <button type="button" class="btn-outline" style="flex: 1;" id="btnViewGSTInvoice">View GST Invoice</button>
             ${bk.status !== 'Checked-In' ? `<button type="button" class="btn-lime" style="flex: 1;" id="btnCheckInGuest">Check In Guest</button>` : ''}
             ${bk.status === 'Checked-In' ? `<button type="button" class="btn-primary" style="flex: 1;" id="btnCheckOutGuest">Check Out Guest</button>` : ''}
             <button type="button" class="btn-outline" id="btnCancelBooking">Cancel Booking</button>
           </div>
         `
         );
+
+        document.getElementById('btnViewGSTInvoice').addEventListener('click', () => openGSTInvoiceModal(bookingId));
 
         const ciBtn = document.getElementById('btnCheckInGuest');
         if (ciBtn) {
