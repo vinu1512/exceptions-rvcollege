@@ -1,0 +1,458 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Pervenche — Live Storefront &amp; Hotel Partner Platform</title>
+
+  <!-- Google Fonts: Roboto Serif (editorial headings) & DM Sans (UI & tabular numbers) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400..700;1,9..40,400&family=Roboto+Serif:opsz,wdth,wght@8..144,65,400..700&display=swap"
+    rel="stylesheet"
+  />
+
+
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <!-- ========================================================================
+       STICKY HEADER NAVIGATION
+       ======================================================================== -->
+  <header class="top-nav">
+    <a class="brand-wordmark serif-display" id="brandHomeBtn" aria-label="Pervenche Home">
+      <span class="brand-square"></span>PERVENCHE
+    </a>
+
+    <nav class="nav-tabs" aria-label="Primary Modules">
+      <button type="button" class="nav-tab-btn active" data-module="storefront">Storefront</button>
+      <button type="button" class="nav-tab-btn" data-module="hotel">Hotel Dashboard</button>
+    </nav>
+
+    <div class="nav-right">
+      <button type="button" class="nav-guest-pill" id="navGuestBadge" title="Active Hotel Guest Session">
+        🔒 Guest Check-In Required
+      </button>
+      <button type="button" class="cart-btn" id="openCartBtn" aria-label="Open Cart">
+        <span>Cart</span>
+        <span class="pill-lime" id="navCartCount">0</span>
+      </button>
+      <button type="button" class="menu-btn" id="openMenuBtn">MENU</button>
+    </div>
+  </header>
+
+  <!-- ========================================================================
+       FULL-SCREEN PERIWINKLE OVERLAY MENU
+       ======================================================================== -->
+  <div class="menu-overlay" id="menuOverlay" aria-hidden="true">
+    <div class="menu-overlay-top">
+      <span class="serif-display" style="font-size: 1.8rem; letter-spacing: 0.06em;">PERVENCHE</span>
+      <button type="button" class="btn-lime" id="closeMenuBtn">Close ✕</button>
+    </div>
+
+    <div class="menu-overlay-grid">
+      <div class="menu-links-col">
+        <button type="button" class="menu-big-link" data-menu-module="storefront">
+          <span class="pink-disc" style="width: 34px; height: 34px; font-size: 0.85rem;">01</span>
+          <span>Storefront &amp; In-Room Orders</span>
+        </button>
+        <button type="button" class="menu-big-link" data-menu-module="hotel">
+          <span class="pink-disc" style="width: 34px; height: 34px; font-size: 0.85rem;">02</span>
+          <span>Hotel Partner Dashboard</span>
+        </button>
+      </div>
+
+      <div class="menu-kpi-box">
+        <span class="eyebrow" style="color: var(--accent-lime);">Live Platform Snapshot</span>
+        <div class="menu-kpi-grid" id="menuKpiSummary">
+          <!-- Rendered by JS -->
+        </div>
+      </div>
+    </div>
+
+    <div class="menu-overlay-footer">
+      <p class="eyebrow" style="opacity: 0.85;">
+        Pervenche Unified Storefront (6A) &amp; Hotel Partner Console (15B) · Persisted Locally
+      </p>
+      <button type="button" class="btn-lime" id="resetDemoBtn">Reset Demo Data</button>
+    </div>
+  </div>
+
+  <!-- ========================================================================
+       MODULE 1: PRODUCT 6A — STOREFRONT, CART & CHECKOUT (WITH CHECK-IN GATE)
+       ======================================================================== -->
+  <main id="module-storefront" class="module-view active">
+    <!-- Full-Bleed Periwinkle Hero Band -->
+    <section class="periwinkle-band">
+      <div class="container" style="display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 20px;">
+        <div>
+          <span class="eyebrow" style="color: var(--accent-lime);">Product 6A · Live In-Room Storefront</span>
+          <h1 class="serif-display" style="font-size: clamp(2rem, 4vw, 3.2rem); margin-top: 6px;">
+            Only what is truly in stock — exclusively for checked-in guests.
+          </h1>
+        </div>
+        <div style="display: flex; gap: 12px; flex-wrap: wrap;" id="storeHeroStats">
+          <!-- Rendered by JS -->
+        </div>
+      </div>
+    </section>
+
+    <!-- Strict Hotel Check-In Verification Gate -->
+    <section class="checkin-gate-wrap">
+      <div class="container">
+        <div class="checkin-gate-box" id="checkinGateContainer">
+          <!-- Rendered by JS -->
+        </div>
+      </div>
+    </section>
+
+    <!-- Category Filter & Search Toolbar + Product Grid -->
+    <section class="section-block">
+      <div class="container">
+        <div class="store-toolbar">
+          <div class="filter-pills-bar" id="storeCategoryBar">
+            <!-- Rendered by JS -->
+          </div>
+          <form class="search-form" id="storeSearchForm">
+            <input
+              type="text"
+              id="storeSearchInput"
+              class="input-field"
+              placeholder="Search products or categories..."
+              aria-label="Search products"
+            />
+            <button type="submit" class="btn-outline">Filter</button>
+          </form>
+        </div>
+
+        <div class="product-grid" id="productGrid">
+          <!-- Rendered by JS -->
+        </div>
+      </div>
+    </section>
+
+    <!-- Room Deliveries & Recent Orders Ledger -->
+    <section class="section-block">
+      <div class="container">
+        <div class="section-header">
+          <div>
+            <span class="eyebrow">Cross-Module Order Ledger</span>
+            <h2 class="serif-display" style="font-size: 1.9rem; margin-top: 4px;">
+              Room Deliveries &amp; Recent Orders
+            </h2>
+          </div>
+          <span class="pill-muted" id="storeOrdersCount">0 Orders</span>
+        </div>
+
+        <div class="data-table-wrap">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Order ID</th>
+                <th>Customer</th>
+                <th>Room &amp; Room Type</th>
+                <th>Products Purchased</th>
+                <th>Total</th>
+                <th>Timestamp</th>
+              </tr>
+            </thead>
+            <tbody id="storeOrdersTbody">
+              <!-- Rendered by JS -->
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- ========================================================================
+       MODULE 2: PRODUCT 15B — HOTEL PARTNER DASHBOARD
+       ======================================================================== -->
+  <main id="module-hotel" class="module-view">
+    <!-- Full-Bleed Periwinkle Weekly Occupancy KPI Band -->
+    <section class="periwinkle-band">
+      <div class="container">
+        <div class="occ-band-grid">
+          <div>
+            <span class="eyebrow" style="color: var(--accent-lime);">Product 15B · Hotel Partner Dashboard</span>
+            <div style="display: flex; align-items: baseline; gap: 14px; margin-top: 6px; flex-wrap: wrap;">
+              <h1 class="serif-display" style="font-size: clamp(2.4rem, 4.6vw, 3.8rem);" id="weeklyOccupancyPct">0.0%</h1>
+              <span class="eyebrow" style="color: var(--accent-pink);">Weekly Occupancy</span>
+            </div>
+            <div class="occ-progress-track">
+              <div class="occ-progress-fill" id="weeklyOccupancyBar" style="width: 0%;"></div>
+            </div>
+            <p class="eyebrow" style="margin-top: 8px; opacity: 0.85;" id="displayedWeekRangeLabel">Week</p>
+          </div>
+
+          <div class="kpi-grid-4" id="hotelKpiGrid">
+            <!-- Rendered by JS -->
+          </div>
+        </div>
+
+        <!-- 7-Day Daily Occupancy Strip -->
+        <div class="day-occ-strip" id="dayByDayOccStrip">
+          <!-- Rendered by JS -->
+        </div>
+      </div>
+    </section>
+
+    <!-- Interactive 7-Day Bookings Calendar -->
+    <section class="section-block">
+      <div class="container">
+        <div class="section-header">
+          <div>
+            <span class="eyebrow">Live Room Matrix</span>
+            <h2 class="serif-display" style="font-size: 1.9rem; margin-top: 4px;">
+              7-Day Bookings Calendar (All Rooms)
+            </h2>
+          </div>
+          <div style="display: flex; flex-wrap: wrap; gap: 8px;">
+            <button type="button" class="btn-outline" id="prevWeekBtn">&lt; Prev Week</button>
+            <button type="button" class="btn-outline" id="thisWeekBtn">This Week</button>
+            <button type="button" class="btn-outline" id="nextWeekBtn">Next Week &gt;</button>
+            <button type="button" class="btn-primary" id="openNewBookingBtn">+ New Booking</button>
+          </div>
+        </div>
+
+        <!-- Room Type Filter Pills -->
+        <div class="filter-pills-bar" id="calendarRoomTypeFilters" style="margin-bottom: 14px;">
+          <!-- Rendered by JS -->
+        </div>
+
+        <p style="font-size: 0.8rem; color: var(--ink-muted); margin-bottom: 12px;">
+          Click any available cell to <strong>Create Booking</strong> or <strong>Set Per-Date Price</strong> (custom overrides appear in <span class="pill-lime" style="padding: 1px 7px; font-size: 0.7rem;">Lime</span>). Click any booking block to Check In, Check Out, Cancel, or inspect the Itemized Room Folio.
+        </p>
+
+        <div class="calendar-scroll">
+          <table class="calendar-table" id="hotelCalendarTable">
+            <!-- Rendered by JS -->
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- Booking.com Channel Availability -->
+    <section class="section-block">
+      <div class="container">
+        <div class="section-header">
+          <div>
+            <span class="eyebrow">External Channel</span>
+            <h2 class="serif-display" style="font-size: 1.9rem; margin-top: 4px;">
+              Booking.com Availability
+            </h2>
+          </div>
+          <span class="pill-muted" id="bookingChannelStatus">Channel Ready</span>
+        </div>
+        <div id="bookingChannelPanel"></div>
+      </div>
+    </section>
+
+    <!-- Room Storefront Purchases Tracking Section -->
+    <section class="section-block">
+      <div class="container">
+        <div class="section-header">
+          <div>
+            <span class="eyebrow">In-Room Commerce Ledger</span>
+            <h2 class="serif-display" style="font-size: 1.9rem; margin-top: 4px;">
+              Room Storefront Purchases
+            </h2>
+          </div>
+
+          <div style="display: flex; flex-wrap: wrap; gap: 8px; align-items: center;">
+            <form id="hotelPurchasesSearchForm" style="display: flex; gap: 6px;">
+              <input
+                type="text"
+                id="hotelPurchasesSearchInput"
+                class="input-field"
+                style="width: 240px;"
+                placeholder="Search room, type, guest, item..."
+                aria-label="Search room storefront purchases"
+              />
+            </form>
+            <button type="button" class="btn-outline" id="toggleItemizedBtn">Itemized Orders</button>
+            <button type="button" class="btn-outline" id="toggleSummaryBtn">Summary by Room</button>
+          </div>
+        </div>
+
+        <div class="data-table-wrap" id="hotelPurchasesTableWrap">
+          <!-- Rendered by JS -->
+        </div>
+      </div>
+    </section>
+
+    <!-- Room Types & Rooms Directory Panel (6 Distinct Room Types) -->
+    <section class="section-block">
+      <div class="container">
+        <div class="section-header">
+          <div>
+            <span class="eyebrow">Architectural Room Categories</span>
+            <h2 class="serif-display" style="font-size: 1.9rem; margin-top: 4px;">
+              Room Types &amp; Rooms Directory
+            </h2>
+          </div>
+          <span class="pill-muted" id="roomTypesSummaryBadge">6 Room Types</span>
+        </div>
+
+        <div class="room-types-grid" id="roomTypesDirectoryGrid">
+          <!-- Rendered by JS -->
+        </div>
+      </div>
+    </section>
+
+    <!-- Management Forms: Add Room Type, Add Room, Bulk Per-Date Pricing -->
+    <section class="section-block">
+      <div class="container">
+        <div class="section-header">
+          <div>
+            <span class="eyebrow">Property Controls</span>
+            <h2 class="serif-display" style="font-size: 1.9rem; margin-top: 4px;">
+              Add Room Types, Rooms &amp; Bulk Per-Date Pricing
+            </h2>
+          </div>
+        </div>
+
+        <div class="mgmt-grid-3">
+          <!-- Panel 1: Add New Room Type -->
+          <div class="mgmt-panel">
+            <div style="display: flex; align-items: center; gap: 10px;">
+              <span class="pink-disc">01</span>
+              <h3 class="serif-display" style="font-size: 1.35rem;">Add New Room Type</h3>
+            </div>
+            <form class="form-stack" id="addRoomTypeForm">
+              <div>
+                <label class="label-upper" for="rtName">Room Type Name</label>
+                <input type="text" id="rtName" class="input-field" placeholder="e.g. Garden Villa" required />
+              </div>
+              <div class="form-row-2">
+                <div>
+                  <label class="label-upper" for="rtPrice">Base Rate ₹/Night</label>
+                  <input type="number" id="rtPrice" class="input-field" min="500" step="100" placeholder="6500" required />
+                </div>
+                <div>
+                  <label class="label-upper" for="rtGuests">Max Guests</label>
+                  <input type="number" id="rtGuests" class="input-field" min="1" max="10" value="2" required />
+                </div>
+              </div>
+              <div class="form-row-2">
+                <div>
+                  <label class="label-upper" for="rtArea">Area (sq ft)</label>
+                  <input type="number" id="rtArea" class="input-field" min="120" step="10" placeholder="520" required />
+                </div>
+                <div>
+                  <label class="label-upper" for="rtAmenities">Key Amenities</label>
+                  <input type="text" id="rtAmenities" class="input-field" placeholder="King Bed · Patio" required />
+                </div>
+              </div>
+              <div id="rtError" class="inline-error" style="display: none;"></div>
+              <button type="submit" class="btn-primary">Add Room Type</button>
+            </form>
+          </div>
+
+          <!-- Panel 2: Add New Room -->
+          <div class="mgmt-panel">
+            <div style="display: flex; align-items: center; gap: 10px;">
+              <span class="pink-disc">02</span>
+              <h3 class="serif-display" style="font-size: 1.35rem;">Add New Room</h3>
+            </div>
+            <form class="form-stack" id="addRoomForm">
+              <div class="form-row-2">
+                <div>
+                  <label class="label-upper" for="rmNumber">Room Number</label>
+                  <input type="text" id="rmNumber" class="input-field" placeholder="e.g. 402" required />
+                </div>
+                <div>
+                  <label class="label-upper" for="rmFloor">Floor</label>
+                  <input type="text" id="rmFloor" class="input-field" placeholder="e.g. 4th" required />
+                </div>
+              </div>
+              <div>
+                <label class="label-upper" for="rmTypeSelect">Room Type</label>
+                <select id="rmTypeSelect" class="select-field" required></select>
+              </div>
+              <div id="rmError" class="inline-error" style="display: none;"></div>
+              <button type="submit" class="btn-primary">Add Room</button>
+            </form>
+          </div>
+
+          <!-- Panel 3: Bulk Per-Date Pricing -->
+          <div class="mgmt-panel">
+            <div style="display: flex; align-items: center; gap: 10px;">
+              <span class="pink-disc">03</span>
+              <h3 class="serif-display" style="font-size: 1.35rem;">Bulk Per-Date Pricing</h3>
+            </div>
+            <form class="form-stack" id="bulkPricingForm">
+              <div>
+                <label class="label-upper" for="bpTarget">Apply To Room or Room Type</label>
+                <select id="bpTarget" class="select-field" required></select>
+              </div>
+              <div class="form-row-2">
+                <div>
+                  <label class="label-upper" for="bpFrom">From Date</label>
+                  <input type="date" id="bpFrom" class="input-field" required />
+                </div>
+                <div>
+                  <label class="label-upper" for="bpTo">To Date</label>
+                  <input type="date" id="bpTo" class="input-field" required />
+                </div>
+              </div>
+              <div>
+                <label class="label-upper" for="bpPrice">Custom Nightly Rate ₹</label>
+                <input type="number" id="bpPrice" class="input-field" min="500" step="100" placeholder="5500" required />
+              </div>
+              <div id="bpError" class="inline-error" style="display: none;"></div>
+              <div style="display: flex; gap: 8px;">
+                <button type="submit" class="btn-lime" style="flex: 1;">Apply Custom Rate</button>
+                <button type="button" class="btn-outline" id="bpResetBaseBtn">Reset Base</button>
+              </div>
+            </form>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- ========================================================================
+       SLIDE-OVER CART & ATOMIC CHECKOUT DRAWER
+       ======================================================================== -->
+  <div class="drawer-backdrop" id="cartDrawerBackdrop" aria-hidden="true">
+    <aside class="drawer-panel" role="dialog" aria-label="Cart and Checkout">
+      <div class="drawer-header">
+        <div>
+          <span class="eyebrow" style="color: var(--accent-lime);">In-Room Delivery · Live Stock</span>
+          <h2 class="serif-display" style="font-size: 1.6rem;">Your Cart</h2>
+        </div>
+        <button type="button" class="btn-lime" id="closeCartBtn">Close ✕</button>
+      </div>
+      <div class="drawer-body" id="cartDrawerBody">
+        <!-- Rendered by JS -->
+      </div>
+    </aside>
+  </div>
+
+  <!-- ========================================================================
+       HOTEL ACTION MODAL (CELL ACTION, NEW BOOKING, BOOKING FOLIO)
+       ======================================================================== -->
+  <div class="modal-backdrop" id="hotelModalBackdrop" aria-hidden="true">
+    <div class="modal-card" role="dialog" aria-label="Hotel Action Dialog">
+      <div class="modal-header">
+        <h3 class="serif-display" style="font-size: 1.5rem;" id="hotelModalTitle">Dialog</h3>
+        <button type="button" class="btn-lime" id="closeHotelModalBtn">Close ✕</button>
+      </div>
+      <div class="modal-body" id="hotelModalBody">
+        <!-- Rendered by JS -->
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div class="toast-bar" id="toastBar" role="status" aria-live="polite"></div>
+
+  <!-- ========================================================================
+       APPLICATION LOGIC
+       ======================================================================== -->
+
+  <script src="app.js"></script>
+</body>
+</html>

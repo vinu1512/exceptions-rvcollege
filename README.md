@@ -1,17 +1,19 @@
 # Pervenche Storefront & Hotel Partner Platform
 
-A self-contained HTML storefront and hotel partner platform prototype. The interface presents a live-storefront experience with partner, booking, inventory, and transaction sections in a responsive, single-page design.
+A storefront and hotel partner platform prototype. The interface presents a live-storefront experience with partner, booking, inventory, and transaction sections in a responsive, single-page design. The markup, styles, and application logic are separated into individual files.
 
 ## Project files
 
-- `pervenche_storefront_hotel_partner_platform (1).html` — complete application markup, styles, and scripts
+- `index.html` — semantic page structure and application markup
+- `styles.css` — responsive layout, components, and visual styles
+- `app.js` — booking, storefront, payment, delivery, and localStorage behavior
 - `README.md` — project overview and local usage instructions
 
 ## Run locally
 
 No build step or package installation is required.
 
-1. Open `pervenche_storefront_hotel_partner_platform (1).html` directly in a modern browser.
+1. Open `index.html` directly in a modern browser.
 
 Alternatively, serve the project from a local HTTP server:
 
@@ -19,7 +21,7 @@ Alternatively, serve the project from a local HTTP server:
 python3 -m http.server 8000
 ```
 
-Then visit `http://localhost:8000/pervenche_storefront_hotel_partner_platform%20(1).html`.
+Then visit `http://localhost:8000/index.html`.
 
 ## Included capabilities
 
@@ -31,7 +33,7 @@ Then visit `http://localhost:8000/pervenche_storefront_hotel_partner_platform%20
 
 ## Live integration requirements
 
-This is a single-file prototype. Browser localStorage is used for demo data and persists changes on the current device.
+This is a front-end prototype. Browser localStorage is used for demo data and persists changes on the current device.
 
 Publishing inventory and receiving real reservations from Booking.com requires a Booking.com property account, property ID, and authorization through the Booking.com Connectivity API or approved channel manager.
 
