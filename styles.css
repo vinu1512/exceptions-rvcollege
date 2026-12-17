@@ -1210,6 +1210,23 @@
       }
     }
 
+    .mobile-module-nav {
+      display: none;
+    }
+
+    @media (max-width: 1024px) {
+      .product-grid {
+        grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+      }
+      .room-types-grid {
+        grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+      }
+      .search-form {
+        min-width: 200px;
+        flex-basis: 260px;
+      }
+    }
+
     @media (max-width: 720px) {
       .top-nav {
         padding: 0 12px;
@@ -1231,5 +1248,182 @@
       }
       .brand-wordmark {
         font-size: 1.35rem;
+      }
+      .top-nav {
+        height: 60px;
+      }
+      .brand-wordmark {
+        font-size: 1.1rem;
+        letter-spacing: 0.04em;
+      }
+      .brand-square {
+        width: 9px;
+        height: 9px;
+      }
+      .cart-btn {
+        width: 42px;
+        height: 42px;
+        justify-content: center;
+        padding: 0;
+      }
+      .cart-btn > span:first-child {
+        display: none;
+      }
+      .menu-btn {
+        width: 42px;
+        height: 42px;
+        padding: 0;
+        font-size: 0;
+      }
+      .menu-btn::before {
+        content: 'MENU';
+        font-size: 0.68rem;
+      }
+      .mobile-module-nav {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        position: fixed;
+        z-index: 55;
+        bottom: 0;
+        left: 0;
+        right: 0;
+        height: 58px;
+        background: var(--pure-white);
+        border-top: var(--hairline);
+      }
+      .mobile-module-nav button {
+        font-size: 0.72rem;
+        font-weight: 700;
+        text-transform: uppercase;
+        border-right: var(--hairline-soft);
+      }
+      .mobile-module-nav button:last-child {
+        border-right: none;
+      }
+      .mobile-module-nav button.active {
+        background: var(--ink-navy);
+        color: var(--pure-white);
+      }
+      body {
+        padding-bottom: 58px;
+      }
+      .periwinkle-band {
+        padding: 20px 0;
+      }
+      .periwinkle-band h1 {
+        font-size: 2rem !important;
+      }
+      .section-block,
+      .checkin-gate-wrap {
+        padding: 20px 0;
+      }
+      .section-header {
+        align-items: flex-start;
+      }
+      .section-header > div,
+      .section-header > div:first-child {
+        width: 100%;
+      }
+      .section-header > div:last-child {
+        width: 100%;
+      }
+      .store-toolbar,
+      .filter-pills-bar,
+      .search-form {
+        width: 100%;
+      }
+      .search-form {
+        flex: none;
+        min-width: 0;
+      }
+      .search-form .input-field {
+        min-width: 0;
+      }
+      .product-grid {
+        grid-template-columns: 1fr;
+        margin-top: 14px;
+      }
+      .product-card {
+        min-height: 320px;
+      }
+      .day-occ-strip {
+        grid-template-columns: repeat(4, 1fr);
+      }
+      .room-types-grid,
+      .mgmt-grid-3 {
+        grid-template-columns: 1fr;
+      }
+      .drawer-panel {
+        max-width: none;
+        border-left: none;
+      }
+      .drawer-header,
+      .drawer-body,
+      .modal-header,
+      .modal-body {
+        padding-left: 14px;
+        padding-right: 14px;
+      }
+      .cart-item-row {
+        align-items: flex-start;
+        flex-direction: column;
+      }
+      .modal-backdrop {
+        align-items: flex-end;
+        padding: 0;
+      }
+      .modal-card {
+        max-width: none;
+        max-height: 92vh;
+        border-left: none;
+        border-right: none;
+        border-bottom: none;
+      }
+      .summary-line {
+        align-items: flex-start;
+        gap: 12px;
+      }
+      .summary-line span:last-child,
+      .summary-line strong:last-child {
+        text-align: right;
+      }
+      .menu-overlay {
+        padding: 16px;
+      }
+      .menu-big-link {
+        font-size: 1.55rem;
+      }
+      .menu-kpi-grid {
+        grid-template-columns: 1fr 1fr;
+      }
+      .toast-bar {
+        bottom: 70px;
+        width: calc(100% - 28px);
+        text-align: center;
+      }
+    }
+
+    @media (max-width: 420px) {
+      .container {
+        padding: 0 10px;
+      }
+      .nav-right {
+        gap: 6px;
+      }
+      .day-occ-strip {
+        grid-template-columns: repeat(2, 1fr);
+      }
+      .gate-form-grid,
+      .form-row-2 {
+        grid-template-columns: 1fr;
+      }
+      .filter-chip {
+        max-width: 100%;
+      }
+      .kpi-grid-4 {
+        grid-template-columns: 1fr 1fr;
+      }
+      .menu-kpi-grid {
+        grid-template-columns: 1fr;
       }
     }

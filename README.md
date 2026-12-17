@@ -32,6 +32,8 @@ Then visit `http://localhost:8000/index.html`.
 - Hotel booking management with room availability conflict prevention.
 - Demo payment gateway selection for hotel bookings, with paid, pending, and refunded states.
 - Booking.com channel controls, availability export, and channel-tagged booking creation.
+- Responsive desktop, tablet, and mobile layouts with a dedicated mobile module switcher.
+- Live module state, catalog filtering, availability updates, and 5-minute delivery countdown behavior.
 
 ## Live integration requirements
 

@@ -520,6 +520,9 @@
         document.querySelectorAll('.nav-tab-btn').forEach((btn) => {
           btn.classList.toggle('active', btn.dataset.module === mod);
         });
+        document.querySelectorAll('[data-mobile-module]').forEach((btn) => {
+          btn.classList.toggle('active', btn.dataset.mobileModule === mod);
+        });
 
         updateHeaderUI();
         if (mod === 'storefront') {
@@ -923,7 +926,7 @@
               </p>
               <div class="summary-box" style="margin-top: 8px; border-left: 5px solid var(--accent-lime);">
                 <span class="pill-lime">Instant Delivery · 5 Minutes</span>
-                <div style="font-size: 0.82rem; margin-top: 7px;"><strong>${lastReceipt.deliveryStatus}</strong> · Estimated arrival in ${lastReceipt.deliveryMinutes} minutes</div>
+                <div style="font-size: 0.82rem; margin-top: 7px;" data-live-delivery="${lastReceipt.id}" data-delivery-eta="${lastReceipt.deliveryEta}"><strong>${lastReceipt.deliveryStatus}</strong> · Estimated arrival in ${lastReceipt.deliveryMinutes} minutes</div>
               </div>
               <div style="border-top: var(--hairline-soft); padding-top: 10px; margin-top: 6px;">
                 ${lastReceipt.items
@@ -1926,6 +1929,9 @@
         });
         document.getElementById('brandHomeBtn').addEventListener('click', () => setActiveModule('storefront'));
         document.getElementById('navGuestBadge').addEventListener('click', () => setActiveModule('storefront'));
+        document.querySelectorAll('[data-mobile-module]').forEach((btn) => {
+          btn.addEventListener('click', () => setActiveModule(btn.dataset.mobileModule));
+        });
 
         // Menu Overlay
         document.getElementById('openMenuBtn').addEventListener('click', () => toggleMenuOverlay(true));
@@ -2182,6 +2188,24 @@
       /* ----------------------------------------------------------------------
          12. BOOTSTRAP
          ---------------------------------------------------------------------- */
+      function updateLiveDeliveryTimers() {
+        document.querySelectorAll('[data-live-delivery][data-delivery-eta]').forEach((el) => {
+          const remainingMs = Number(el.dataset.deliveryEta) - Date.now();
+          if (remainingMs <= 0) {
+            el.innerHTML = '<strong>Delivered</strong> · Arrived within 5 minutes';
+            const order = state.store.orders.find((item) => item.id === el.dataset.liveDelivery);
+            if (order) order.deliveryStatus = 'Delivered';
+            return;
+          }
+          const remainingSeconds = Math.ceil(remainingMs / 1000);
+          const minutes = Math.floor(remainingSeconds / 60);
+          const seconds = remainingSeconds % 60;
+          el.innerHTML = `<strong>Out for delivery</strong> · ETA ${minutes}:${String(seconds).padStart(2, '0')}`;
+        });
+      }
+
       bindEvents();
       setActiveModule(state.activeModule || 'storefront');
+      updateLiveDeliveryTimers();
+      window.setInterval(updateLiveDeliveryTimers, 1000);
     })();
